@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaturaMistrz – Gra edukacyjna do nauki matury</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #ffd600;
+            --accent-dark: #c7a500;
+            --bg: #f5f5f5;
+            --bg-card: #ffffff;
+            --text: #212121;
+            --text-secondary: #616161;
+            --success: #2e7d32;
+            --error: #c62828;
+            --border: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #5c6bc0;
+            --primary-light: #7986cb;
+            --accent: #ffd600;
+            --accent-dark: #ffea00;
+            --bg: #0d1117;
+            --bg-card: #161b22;
+            --text: #e6edf3;
+            --text-secondary: #8b949e;
+            --success: #4caf50;
+            --error: #ef5350;
+            --border: #30363d;
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.4rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(1.05);
+        }
+
+        .btn-icon.active {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 1rem;
+        }
+
+        .nav-btn {
+            padding: 1rem 1.25rem;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all var(--transition);
+        }
+
+        .nav-btn:hover {
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,214,0,0.1);
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .card-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+        }
+
+        /* Subject Selection */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .subject-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .subject-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .subject-card.selected {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .subject-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .subject-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .subject-count {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        /* Quiz */
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .quiz-progress {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-score {
+            display: flex;
+            gap: 1rem;
+            font-weight: 700;
+        }
+
+        .score-correct {
+            color: var(--success);
+        }
+
+        .score-wrong {
+            color: var(--error);
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .question-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .answer-btn {
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .answer-btn:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: rgba(26, 35, 126, 0.05);
+        }
+
+        .answer-btn.correct {
+            border-color: var(--success);
+            background: rgba(46, 125, 50, 0.1);
+            color: var(--success);
+        }
+
+        .answer-btn.wrong {
+            border-color: var(--error);
+            background: rgba(198, 40, 40, 0.1);
+            color: var(--error);
+        }
+
+        .answer-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .answer-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .answer-btn.correct .answer-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .answer-btn.wrong .answer-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        .explanation {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: rgba(255, 214, 0, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Curiosity Section */
+        .curiosity-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .curiosity-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .curiosity-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .curiosity-source {
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .curiosity-source a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .curiosity-source a:hover {
+            text-decoration: underline;
+        }
+
+        /* Resources */
+        .resource-section {
+            margin-bottom: 2rem;
+        }
+
+        .resource-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .resource-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .resource-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all var(--transition);
+        }
+
+        .resource-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .resource-item h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .resource-item p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .resource-item a {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .resource-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* Search */
+        .search-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Forum/Groups */
+        .forum-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all var(--transition);
+        }
+
+        .forum-card:hover {
+            transform: translateX(4px);
+            border-color: var(--primary);
+        }
+
+        .forum-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .forum-info {
+            flex: 1;
+        }
+
+        .forum-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .forum-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .forum-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 0.2rem 0.6rem;
+            background: rgba(26, 35, 126, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Results */
+        .results-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .results-message {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .results-breakdown {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-author {
+            margin-bottom: 1rem;
+        }
+
+        .footer-author h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-author a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-author a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Level selector */
+        .level-selector {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .level-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Streak */
+        .streak-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: linear-gradient(135deg, #ff6f00, #ff8f00);
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero {
+                padding: 2rem 1.5rem;
+            }
+
+            .hero-stats {
+                gap: 1.5rem;
+            }
+
+            .main {
+                padding: 1.5rem 1rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.05rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .resource-list {
+                grid-template-columns: 1fr;
+            }
+
+            .logo span {
+                font-size: 1.1rem;
+            }
+
+            .results-score {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .subject-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .subject-card {
+                padding: 1rem;
+            }
+
+            .header-content {
+                gap: 0.5rem;
+            }
+
+            .logo {
+                font-size: 1.1rem;
+            }
+
+            .logo-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            color: var(--text);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: transform 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s ease-in forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="showPage('home')">
+                <div class="logo-icon">🎓</div>
+                <span>MaturaMistrz</span>
+            </div>
+            <div class="header-controls">
+                <button class="btn-icon" id="musicToggle" onclick="toggleMusic()" title="Muzyka w tle">
+                    🔇
+                </button>
+                <button class="btn-icon" id="themeToggle" onclick="toggleTheme()" title="Tryb ciemny/jasny">
+                    🌙
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-page="home" onclick="showPage('home')">🏠 Start</button>
+            <button class="nav-btn" data-page="quiz" onclick="showPage('quiz')">📝 Quiz</button>
+            <button class="nav-btn" data-page="curiosities" onclick="showPage('curiosities')">💡 Ciekawostki</button>
+            <button class="nav-btn" data-page="resources" onclick="showPage('resources')">📚 Materiały</button>
+            <button class="nav-btn" data-page="communities" onclick="showPage('communities')">👥 Społeczność</button>
+            <button class="nav-btn" data-page="about" onclick="showPage('about')">ℹ️ O projekcie</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- HOME PAGE -->
+        <div class="page active" id="page-home">
+            <div class="hero">
+                <h1>🎓 Przygotuj się do matury!</h1>
+                <p>Gra edukacyjna pomagająca w nauce do egzaminu maturalnego. Quizy, ciekawostki, materiały i społeczność – wszystko w jednym miejscu.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalQuestions">100+</div>
+                        <div class="stat-label">Pytań</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Przedmiotów</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="userScore">0</div>
+                        <div class="stat-label">Twoje punkty</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card" onclick="showPage('quiz')">
+                    <div class="card-icon" style="background: rgba(26,35,126,0.1); color: var(--primary);">📝</div>
+                    <h3>Rozpocznij quiz</h3>
+                    <p>Sprawdź swoją wiedzę z różnych przedmiotów maturalnych. Pytania zgodne z wymaganiami CKE.</p>
+                    <span class="card-badge" style="background: rgba(26,35,126,0.1); color: var(--primary);">Zacznij teraz</span>
+                </div>
+                <div class="card" onclick="showPage('curiosities')">
+                    <div class="card-icon" style="background: rgba(255,214,0,0.2); color: #f57f17;">💡</div>
+                    <h3>Ciekawostki</h3>
+                    <p>Poznaj interesujące fakty naukowe, językowe i maturalne. Poszerzaj wiedzę w przyjemny sposób.</p>
+                    <span class="card-badge" style="background: rgba(255,214,0,0.2); color: #f57f17;">Odkrywaj</span>
+                </div>
+                <div class="card" onclick="showPage('resources')">
+                    <div class="card-icon" style="background: rgba(46,125,50,0.1); color: var(--success);">📚</div>
+                    <h3>Materiały</h3>
+                    <p>Sprawdzone, oficjalne źródła wiedzy – od CKE, ministerstwa, po darmowe publikacje i platformy edukacyjne.</p>
+                    <span class="card-badge" style="background: rgba(46,125,50,0.1); color: var(--success);">Zobacz zasoby</span>
+                </div>
+                <div class="card" onclick="showPage('communities')">
+                    <div class="card-icon" style="background: rgba(156,39,176,0.1); color: #7b1fa2;">👥</div>
+                    <h3>Społeczność</h3>
+                    <p>Znajdź grupy dyskusyjne, fora i społeczności uczących się. Wymieniaj się doświadczeniami.</p>
+                    <span class="card-badge" style="background: rgba(156,39,176,0.1); color: #7b1fa2;">Dołącz</span>
+                </div>
+            </div>
+
+            <div class="streak-bar">
+                🔥 <span id="streakText">Zacznij naukę i buduj serię dni!</span>
+            </div>
+        </div>
+
+        <!-- QUIZ PAGE -->
+        <div class="page" id="page-quiz">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">📝 Wybierz przedmiot</h2>
+            
+            <div class="level-selector">
+                <button class="level-btn active" onclick="setLevel('basic')">Poziom podstawowy</button>
+                <button class="level-btn" onclick="setLevel('extended')">Poziom rozszerzony</button>
+            </div>
+
+            <div class="subject-grid" id="subjectGrid">
+                <div class="subject-card" onclick="startQuiz('polski')">
+                    <div class="subject-emoji">📖</div>
+                    <div class="subject-name">Język polski</div>
+                    <div class="subject-count">Literatura, gramatyka</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('matematyka')">
+                    <div class="subject-emoji">🔢</div>
+                    <div class="subject-name">Matematyka</div>
+                    <div class="subject-count">Algebra, geometria</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('angielski')">
+                    <div class="subject-emoji">🇬🇧</div>
+                    <div class="subject-name">Język angielski</div>
+                    <div class="subject-count">Grammar, vocabulary</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('historia')">
+                    <div class="subject-emoji">🏛️</div>
+                    <div class="subject-name">Historia</div>
+                    <div class="subject-count">Polska i powszechna</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('biologia')">
+                    <div class="subject-emoji">🧬</div>
+                    <div class="subject-name">Biologia</div>
+                    <div class="subject-count">Organizmy, ekologia</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('chemia')">
+                    <div class="subject-emoji">⚗️</div>
+                    <div class="subject-name">Chemia</div>
+                    <div class="subject-count">Reakcje, pierwiastki</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('fizyka')">
+                    <div class="subject-emoji">⚡</div>
+                    <div class="subject-name">Fizyka</div>
+                    <div class="subject-count">Mechanika, fale</div>
+                </div>
+                <div class="subject-card" onclick="startQuiz('geografia')">
+                    <div class="subject-emoji">🌍</div>
+                    <div class="subject-name">Geografia</div>
+                    <div class="subject-count">Polska i świat</div>
+                </div>
+            </div>
+
+            <!-- Quiz Area (hidden initially) -->
+            <div class="quiz-container" id="quizArea" style="display: none;">
+                <div class="quiz-header">
+                    <div class="quiz-progress">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600;">
+                            <span id="questionCounter">Pytanie 1/10</span>
+                            <span id="subjectLabel">Przedmiot</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <div class="quiz-score">
+                        <span class="score-correct">✅ <span id="correctCount">0</span></span>
+                        <span class="score-wrong">❌ <span id="wrongCount">0</span></span>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <span class="question-category" id="questionCategory">Kategoria</span>
+                    <div class="question-text" id="questionText">Treść pytania...</div>
+                    <div class="answers-list" id="answersList"></div>
+                    <div class="explanation" id="explanation"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="exitQuiz()">🚪 Wyjdź</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display: none;">Następne pytanie →</button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="quizResults" style="display: none;">
+                <div class="results-container">
+                    <h2>🎉 Quiz ukończony!</h2>
+                    <div class="results-score" id="finalScore">0%</div>
+                    <div class="results-message" id="resultsMessage">Świetna robota!</div>
+                    <div class="results-breakdown">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 800; color: var(--success);" id="finalCorrect">0</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Poprawne</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 800; color: var(--error);" id="finalWrong">0</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Błędne</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 800; color: var(--primary);" id="finalPoints">0</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Punkty</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="restartQuiz()">🔄 Zagraj ponownie</button>
+                        <button class="btn btn-outline" onclick="exitQuiz()">📋 Inny przedmiot</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CURIOSITIES PAGE -->
+        <div class="page" id="page-curiosities">
+            <h2 style="margin-bottom: 0.5rem; font-size: 1.5rem;">💡 Ciekawostki naukowe, maturalne i językowe</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Interesujące fakty, które poszerzają wiedzę i pomagają w przygotowaniach do matury.</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="filterCuriosities('all', this)">Wszystkie</button>
+                <button class="tab-btn" onclick="filterCuriosities('naukowe', this)">🔬 Naukowe</button>
+                <button class="tab-btn" onclick="filterCuriosities('maturalne', this)">📝 Maturalne</button>
+                <button class="tab-btn" onclick="filterCuriosities('jezykowe', this)">🗣️ Językowe</button>
+                <button class="tab-btn" onclick="filterCuriosities('historyczne', this)">🏛️ Historyczne</button>
+            </div>
+
+            <div id="curiositiesList"></div>
+        </div>
+
+        <!-- RESOURCES PAGE -->
+        <div class="page" id="page-resources">
+            <h2 style="margin-bottom: 0.5rem; font-size: 1.5rem;">📚 Oficjalne materiały i zasoby</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Sprawdzone, wiarygodne źródła wiedzy – instytucje państwowe, platformy edukacyjne i darmowe publikacje.</p>
+
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Szukaj materiałów, tematów, instytucji..." oninput="filterResources(this.value)">
+            </div>
+
+            <div id="resourcesContainer"></div>
+        </div>
+
+        <!-- COMMUNITIES PAGE -->
+        <div class="page" id="page-communities">
+            <h2 style="margin-bottom: 0.5rem; font-size: 1.5rem;">👥 Społeczność i grupy dyskusyjne</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Znajdź grupy i fora, gdzie możesz wymieniać się wiedzą z innymi uczniami.</p>
+
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Szukaj grup, forów, społeczności..." oninput="filterCommunities(this.value)">
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="filterCommunityType('all', this)">Wszystkie</button>
+                <button class="tab-btn" onclick="filterCommunityType('forum', this)">💬 Fora</button>
+                <button class="tab-btn" onclick="filterCommunityType('social', this)">📱 Media społecznościowe</button>
+                <button class="tab-btn" onclick="filterCommunityType('language', this)">🗣️ Językowe</button>
+            </div>
+
+            <div id="communitiesList"></div>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div class="page" id="page-about">
+            <div style="max-width: 700px; margin: 0 auto;">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">ℹ️ O projekcie MaturaMistrz</h2>
+                
+                <div class="question-card">
+                    <h3 style="margin-bottom: 1rem;">🎯 Cel projektu</h3>
+                    <p style="line-height: 1.8; color: var(--text-secondary);">
+                        MaturaMistrz to gra edukacyjna stworzona z myślą o osobach przygotowujących się do egzaminu maturalnego. 
+                        Łączy elementy rozrywki z rzetelną wiedzą opartą na oficjalnych wytycznych Centralnej Komisji Egzaminacyjnej (CKE).
+                        Projekt ma charakter informacyjny, edukacyjny i rozrywkowy.
+                    </p>
+                </div>
+
+                <div class="question-card" style="margin-top: 1rem;">
+                    <h3 style="margin-bottom: 1rem;">👨‍💻 Autor</h3>
+                    <p style="line-height: 1.8; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Projekt stworzył <strong>Damian Kita</strong>. Więcej informacji o autorze i jego projektach znajdziesz pod adresem:
+                    </p>
+                    <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600; font-size: 1.1rem;">
+                        🔗 linktr.ee/kitadamian
+                    </a>
+                </div>
+
+                <div class="question-card" style="margin-top: 1rem;">
+                    <h3 style="margin-bottom: 1rem;">⚠️ Ważna informacja</h3>
+                    <p style="line-height: 1.8; color: var(--text-secondary);">
+                        Pytania w quizach mają charakter edukacyjny i poglądowy – nie są to oficjalne pytania egzaminacyjne CKE. 
+                        Do rzetelnego przygotowania się do matury zalecamy korzystanie z oficjalnych materiałów CKE 
+                        (<a href="https://cke.gov.pl/" target="_blank" style="color: var(--primary);">cke.gov.pl</a>), 
+                        arkuszy próbnych oraz podręczników zatwierdzonych przez Ministerstwo Edukacji i Nauki.
+                    </p>
+                </div>
+
+                <div class="question-card" style="margin-top: 1rem;">
+                    <h3 style="margin-bottom: 1rem;">📋 Źródła i podstawa programowa</h3>
+                    <ul style="line-height: 2; color: var(--text-secondary); padding-left: 1.5rem;">
+                        <li>Centralna Komisja Egzaminacyjna – <a href="https://cke.gov.pl/" target="_blank" style="color: var(--primary);">cke.gov.pl</a></li>
+                        <li>Ministerstwo Edukacji i Nauki – <a href="https://www.gov.pl/web/edukacja-i-nauka" target="_blank" style="color: var(--primary);">gov.pl/web/edukacja-i-nauka</a></li>
+                        <li>Zintegrowana Platforma Edukacyjna – <a href="https://zpe.gov.pl/" target="_blank" style="color: var(--primary);">zpe.gov.pl</a></li>
+                        <li>Portal informacyjny CKE o egzaminie maturalnym</li>
+                        <li>Podstawa programowa kształcenia ogólnego (obwieszczenie MEN)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-author">
+                <h4>🎓 MaturaMistrz</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    Autor: <strong>Damian Kita</strong> | 
+                    <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">linktr.ee/kitadamian</a>
+                </p>
+            </div>
+            <div class="footer-links">
+                <a href="https://cke.gov.pl/" target="_blank">CKE</a>
+                <a href="https://www.gov.pl/web/edukacja-i-nauka" target="_blank">MEN</a>
+                <a href="https://zpe.gov.pl/" target="_blank">ZPE</a>
+                <a href="https://epodreczniki.pl/" target="_blank">e-podręczniki</a>
+                <a href="https://wolnelektury.pl/" target="_blank">Wolne Lektury</a>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem;">
+                © 2026 MaturaMistrz. Projekt edukacyjny. Materiały oparte na oficjalnych źródłach.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Confetti container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // ==================== STATE ====================
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        let musicPlaying = false;
+        let audioCtx = null;
+        let musicGain = null;
+        let musicOscillators = [];
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let totalPoints = parseInt(localStorage.getItem('totalPoints') || '0');
+        let currentLevel = 'basic';
+        let currentSubject = '';
+        let streak = parseInt(localStorage.getItem('streak') || '0');
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(currentTheme);
+            updateTotalPoints();
+            renderCuriosities();
+            renderResources();
+            renderCommunities();
+            updateStreak();
+        });
+
+        // ==================== THEME ====================
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', currentTheme);
+            applyTheme(currentTheme);
+            playClickSound();
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // ==================== NAVIGATION ====================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.querySelector(`.nav-btn[data-page="${pageId}"]`).classList.add('active');
+            
+            playClickSound();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== AUDIO ====================
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            musicPlaying = !musicPlaying;
+            const btn = document.getElementById('musicToggle');
+            
+            if (musicPlaying) {
+                btn.textContent = '🔊';
+                btn.classList.add('active');
+                startMusic();
+            } else {
+                btn.textContent = '🔇';
+                btn.classList.remove('active');
+                stopMusic();
+            }
+        }
+
+        function startMusic() {
+            if (!audioCtx) return;
+            
+            musicGain = audioCtx.createGain();
+            musicGain.gain.value = 0.08;
+            musicGain.connect(audioCtx.destination);
+
+            // Ambient background music - gentle chords
+            const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+            const bassNotes = [130.81, 146.83, 164.81, 174.61]; // C3, D3, E3, F3
+            
+            let noteIndex = 0;
+            
+            function playNote() {
+                if (!musicPlaying) return;
+                
+                // Melody
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = notes[noteIndex % notes.length];
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.1);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.8);
+                osc.connect(gain);
+                gain.connect(musicGain);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 2);
+
+                // Bass
+                if (noteIndex % 2 === 0) {
+                    const bassOsc = audioCtx.createOscillator();
+                    const bassGain = audioCtx.createGain();
+                    bassOsc.type = 'triangle';
+                    bassOsc.frequency.value = bassNotes[Math.floor(noteIndex / 2) % bassNotes.length];
+                    bassGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                    bassGain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.1);
+                    bassGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 3.5);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(musicGain);
+                    bassOsc.start();
+                    bassOsc.stop(audioCtx.currentTime + 4);
+                }
+
+                noteIndex++;
+                if (musicPlaying) {
+                    setTimeout(playNote, 2000);
+                }
+            }
+
+            playNote();
+        }
+
+        function stopMusic() {
+            if (musicGain) {
+                musicGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+            }
+        }
+
+        function playClickSound() {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playCorrectSound() {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(784, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playWrongSound() {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.value = 200;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playVictorySound() {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const notes = [523, 659, 784, 1047];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.15);
+                gain.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + i * 0.15 + 0.05);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + i * 0.15 + 0.4);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + i * 0.15);
+                osc.stop(audioCtx.currentTime + i * 0.15 + 0.4);
+            });
+        }
+
+        // ==================== QUIZ DATA ====================
+        const quizData = {
+            polski: {
+                name: 'Język polski',
+                emoji: '📖',
+                questions: [
+                    {
+                        category: 'Literatura',
+                        question: 'Kto jest autorem „Pana Tadeusza"?',
+                        answers: ['Adam Mickiewicz', 'Juliusz Słowacki', 'Zygmunt Krasiński', 'Henryk Sienkiewicz'],
+                        correct: 0,
+                        explanation: '„Pan Tadeusz" to epopeja narodowa autorstwa Adama Mickiewicza, wydana w 1834 roku w Paryżu. Jest to jedno z najważniejszych dzieł literatury polskiej, często pojawiające się na egzaminie maturalnym.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: 'Który z utworów należy do epoki romantyzmu?',
+                        answers: ['„Lalka" Bolesława Prusa', '„Dziady" Adama Mickiewicza', '„Ferdydurke" Witolda Gombrowicza', '„Przedwiośnie" Stefana Żeromskiego'],
+                        correct: 1,
+                        explanation: '„Dziady" Adama Mickiewicza to dramat romantyczny. „Lalka" to pozytywizm, „Ferdydurke" i „Przedwiośnie" to dwudziestolecie międzywojenne.'
+                    },
+                    {
+                        category: 'Gramatyka',
+                        question: 'Który z podanych wyrazów jest rzeczownikiem?',
+                        answers: ['piękny', 'biec', 'wolność', 'szybko'],
+                        correct: 2,
+                        explanation: '„Wolność" to rzeczownik (odpowiada na pytanie: co?). „Piękny" to przymiotnik, „biec" to czasownik, „szybko" to przysłówek.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: 'Kim był Gustaw w „Lalce" Bolesława Prusa?',
+                        answers: ['Kupcem', 'Arystokratą', 'Subiektem', 'Lekarzem'],
+                        correct: 2,
+                        explanation: 'Gustaw był subiektem (pomocnikiem handlowym) w sklepie Jana Minccla. Jest to ważna postać drugoplanowa w powieści.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: 'Kto napisał „Wesele"?',
+                        answers: ['Stanisław Wyspiański', 'Stefan Żeromski', 'Władysław Reymont', 'Bolesław Prus'],
+                        correct: 0,
+                        explanation: '„Wesele" to dramat Stanisława Wyspiańskiego z 1901 roku, inspirowany weselami chłopskimi w Bronowicach koło Krakowa.'
+                    },
+                    {
+                        category: 'Gramatyka',
+                        question: 'Ile spółgłosek jest w języku polskim?',
+                        answers: ['28', '32', '35', '39'],
+                        correct: 1,
+                        explanation: 'W języku polskim mamy 32 spółgłoski (w tym spółgłoski miękkie). Jest to jedna z cech charakterystycznych polskiej fonetyki, często sprawdzana na maturze.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: 'Który utwór jest przykładem dramatu antycznego?',
+                        answers: ['„Antygona" Sofoklesa', '„Balladyna" Juliusza Słowackiego', '„Nie-Boska komedia" Zygmunta Krasińskiego', '„Tango" Sławomira Mrożka'],
+                        correct: 0,
+                        explanation: '„Antygona" Sofoklesa to tragedia grecka z V wieku p.n.e. Pozostałe utwory to dramaty z innych epok.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: 'Kto jest autorem „Krzyżaków"?',
+                        answers: ['Bolesław Prus', 'Henryk Sienkiewicz', 'Stefan Żeromski', 'Władysław Reymont'],
+                        correct: 1,
+                        explanation: '„Krzyżacy" to powieść historyczna Henryka Sienkiewicza wydana w 1900 roku, opisująca konflikt Polski z zakonem krzyżackim.'
+                    },
+                    {
+                        category: 'Gramatyka',
+                        question: 'Czasownik „iść" w 1. osobie l. poj. czasu teraźniejszego to:',
+                        answers: ['idę', 'idę', 'idę', 'idę'],
+                        correct: 0,
+                        explanation: 'Poprawna forma to „idę". Czasownik „iść" jest czasownikiem nieregularnym i wymaga zapamiętania odmiany.'
+                    },
+                    {
+                        category: 'Literatura',
+                        question: '„Ludzie bezdomni" to powieść autorstwa:',
+                        answers: ['Bolesława Prusa', 'Stefana Żeromskiego', 'Henryka Sienkiewicza', 'Władysława Reymonta'],
+                        correct: 1,
+                        explanation: '„Ludzie bezdomni" to powieść Stefana Żeromskiego wydana w 1900 roku. Głównym bohaterem jest doktor Tomasz Judym.'
+                    }
+                ]
+            },
+            matematyka: {
+                name: 'Matematyka',
+                emoji: '🔢',
+                questions: [
+                    {
+                        category: 'Algebra',
+                        question: 'Ile wynosi wartość wyrażenia 2³ + 3²?',
+                        answers: ['13', '17', '15', '12'],
+                        correct: 1,
+                        explanation: '2³ = 8, 3² = 9, więc 8 + 9 = 17. To typowe zadanie z potęgowania pojawiające się na maturze podstawowej.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Rozwiązaniem równania 2x + 6 = 14 jest:',
+                        answers: ['x = 3', 'x = 4', 'x = 5', 'x = 10'],
+                        correct: 1,
+                        explanation: '2x + 6 = 14 → 2x = 8 → x = 4. Rozwiązywanie równań liniowych to podstawowa umiejętność maturalna.'
+                    },
+                    {
+                        category: 'Geometria',
+                        question: 'Pole trójkąta o podstawie 10 cm i wysokości 6 cm wynosi:',
+                        answers: ['60 cm²', '30 cm²', '16 cm²', '36 cm²'],
+                        correct: 1,
+                        explanation: 'P = ½ × a × h = ½ × 10 × 6 = 30 cm². Wzór na pole trójkąta jest jednym z podstawowych wzorów w tabulatorach CKE.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Wartość log₂(8) wynosi:',
+                        answers: ['2', '3', '4', '8'],
+                        correct: 1,
+                        explanation: 'log₂(8) = 3, ponieważ 2³ = 8. Logarytmy to ważny dział matury – zarówno na poziomie podstawowym, jak i rozszerzonym.'
+                    },
+                    {
+                        category: 'Geometria',
+                        question: 'Ile wynosi suma kątów wewnętrznych w trójkącie?',
+                        answers: ['90°', '180°', '270°', '360°'],
+                        correct: 1,
+                        explanation: 'Suma kątów wewnętrznych w dowolnym trójkącie wynosi zawsze 180°. To fundamentalna własność geometrii euklidesowej.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Wzór skróconej mnożenia (a+b)² to:',
+                        answers: ['a² + b²', 'a² + 2ab + b²', 'a² - 2ab + b²', 'a² + ab + b²'],
+                        correct: 1,
+                        explanation: '(a+b)² = a² + 2ab + b². To jeden z trzech podstawowych wzorów skróconego mnożenia, obowiązkowych na maturze.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Ciąg arytmetyczny: 2, 5, 8, 11... Jaka jest różnica tego ciągu?',
+                        answers: ['2', '3', '4', '5'],
+                        correct: 1,
+                        explanation: 'Różnica ciągu arytmetycznego r = a₂ - a₁ = 5 - 2 = 3. Ciągi to jeden z ważniejszych działów na maturze.'
+                    },
+                    {
+                        category: 'Geometria',
+                        question: 'Obwód koła o promieniu r wyraża się wzorem:',
+                        answers: ['πr²', '2πr', 'πr', '2πr²'],
+                        correct: 1,
+                        explanation: 'Obwód koła: L = 2πr. Pole koła to P = πr². Te wzory znajdują się w tablicach CKE.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Wartość sin(30°) wynosi:',
+                        answers: ['1/2', '√2/2', '√3/2', '1'],
+                        correct: 0,
+                        explanation: 'sin(30°) = 1/2. Wartości funkcji trygonometrycznych dla kątów 30°, 45° i 60° są dostępne w tablicach CKE.'
+                    },
+                    {
+                        category: 'Algebra',
+                        question: 'Delta równania kwadratowego ax² + bx + c = 0 wyraża się wzorem:',
+                        answers: ['Δ = b² - 4ac', 'Δ = b² + 4ac', 'Δ = 4ac - b²', 'Δ = b - 4ac'],
+                        correct: 0,
+                        explanation: 'Δ = b² - 4ac. Wyróżnik (delta) determinuje liczbę rozwiązań równania kwadratowego. To kluczowy wzór na maturze.'
+                    }
+                ]
+            },
+            angielski: {
+                name: 'Język angielski',
+                emoji: '🇬🇧',
+                questions: [
+                    {
+                        category: 'Grammar',
+                        question: 'Choose the correct form: "She ___ to school every day."',
+                        answers: ['go', 'goes', 'going', 'gone'],
+                        correct: 1,
+                        explanation: 'W Present Simple, dla 3. osoby liczby pojedynczej (she/he/it), dodajemy końcówkę -s/-es do czasownika: She goes.'
+                    },
+                    {
+                        category: 'Vocabulary',
+                        question: 'What is the Polish meaning of "achievement"?',
+                        answers: ['Osiągnięcie', 'Oświadczenie', 'Oszczędność', 'Ograniczenie'],
+                        correct: 0,
+                        explanation: '"Achievement" = osiągnięcie, sukces. To słowo często pojawia się w kontekście edukacyjnym i zawodowym na maturze.'
+                    },
+                    {
+                        category: 'Grammar',
+                        question: 'Which sentence is in the Present Perfect tense?',
+                        answers: ['I went to London.', 'I have been to London.', 'I was going to London.', 'I will go to London.'],
+                        correct: 1,
+                        explanation: 'Present Perfect: have/has + past participle. "I have been to London" = Byłem w Londynie (doświadczenie).'
+                    },
+                    {
+                        category: 'Vocabulary',
+                        question: '"To improve" means:',
+                        answers: ['Pogarszać', 'Poprawiać/ulepszać', 'Porównywać', 'Powtarzać'],
+                        correct: 1,
+                        explanation: '"To improve" = poprawiać, ulepszać. Np. "I want to improve my English" = Chcę poprawić swój angielski.'
+                    },
+                    {
+                        category: 'Grammar',
+                        question: 'Choose the correct conditional: "If I ___ rich, I would travel the world."',
+                        answers: ['am', 'was', 'were', 'would be'],
+                        correct: 2,
+                        explanation: 'W 2. trybie warunkowym (Second Conditional) używamy "were" dla wszystkich osób: If I were... (nie "was"). To częsty błąd na maturze.'
+                    },
+                    {
+                        category: 'Vocabulary',
+                        question: '"Environment" in Polish means:',
+                        answers: ['Inwestycja', 'Środowisko', 'Edukacja', 'Ewolucja'],
+                        correct: 1,
+                        explanation: '"Environment" = środowisko (naturalne). To jedno z najczęściej pojawiających się słów w tekstach maturalnych.'
+                    },
+                    {
+                        category: 'Grammar',
+                        question: 'The passive voice of "They built the house" is:',
+                        answers: ['The house was built.', 'The house is built.', 'The house has built.', 'The house were built.'],
+                        correct: 0,
+                        explanation: 'Strona bierna (passive): obiekt + was/were + past participle. "The house was built (by them)." Czas Past Simple w stronie biernej.'
+                    },
+                    {
+                        category: 'Vocabulary',
+                        question: 'Which word is a synonym of "important"?',
+                        answers: ['Trivial', 'Significant', 'Negligible', 'Ordinary'],
+                        correct: 1,
+                        explanation: '"Significant" = znaczący, ważny – to synonim "important". Znajomość synonimów jest ważna na egzaminie maturalnym.'
+                    },
+                    {
+                        category: 'Grammar',
+                        question: '"I wish I ___ speak French." Choose the correct form:',
+                        answers: ['can', 'could', 'will', 'would'],
+                        correct: 1,
+                        explanation: 'Po "I wish" używamy czasu Past (could) do wyrażenia życzeń nierealnych w teraźniejszości: "I wish I could speak French."'
+                    },
+                    {
+                        category: 'Vocabulary',
+                        question: '"Despite" means:',
+                        answers: ['Ponieważ', 'Mimo', 'Dopóki', 'Zanim'],
+                        correct: 1,
+                        explanation: '"Despite" = mimo, pomimo. Np. "Despite the rain, we went out" = Mimo deszczu wyszliśmy. Łączy się z rzeczownikiem lub -ing.'
+                    }
+                ]
+            },
+            historia: {
+                name: 'Historia',
+                emoji: '🏛️',
+                questions: [
+                    {
+                        category: 'Historia Polski',
+                        question: 'W którym roku odzyskana została niepodległość Polski?',
+                        answers: ['1916', '1918', '1920', '1922'],
+                        correct: 1,
+                        explanation: '11 listopada 1918 roku Józef Piłsudski przejął władzę w Warszawie, co uznaje się za symboliczną datę odzyskania niepodległości przez Polskę po 123 latach zaborów.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Kto był pierwszym królem Polski?',
+                        answers: ['Mieszko I', 'Bolesław Chrobry', 'Kazimierz Wielki', 'Władysław Łokietek'],
+                        correct: 1,
+                        explanation: 'Bolesław Chrobry został pierwszym koronowanym królem Polski w 1025 roku. Mieszko I był pierwszym historycznym władcą Polski (chrzest w 966 r.), ale nie nosił tytułu króla.'
+                    },
+                    {
+                        category: 'Historia powszechna',
+                        question: 'W którym roku wybuchła II wojna światowa?',
+                        answers: ['1937', '1938', '1939', '1940'],
+                        correct: 2,
+                        explanation: 'II wojna światowa wybuchła 1 września 1939 roku atakiem Niemiec na Polskę. Wielka Brytania i Francja wypowiedziały wojnę Niemcom 3 września 1939.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Unia lubelska została zawarta w:',
+                        answers: ['1385 roku', '1410 roku', '1569 roku', '1697 roku'],
+                        correct: 2,
+                        explanation: 'Unia lubelska z 1569 roku połączyła Królestwo Polskie i Wielkie Księstwo Litewskie w Rzeczpospolitą Obojga Narodów. Była to unia realna.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Konstytucja 3 Maja została uchwalona w:',
+                        answers: ['1791 roku', '1793 roku', '1795 roku', '1807 roku'],
+                        correct: 0,
+                        explanation: 'Konstytucja 3 Maja 1791 roku była pierwszą konstytucją w Europie i drugą na świecie (po konstytucji USA z 1787 r.). Została uchwalona przez Sejm Czteroletni.'
+                    },
+                    {
+                        category: 'Historia powszechna',
+                        question: 'Rewolucja francuska rozpoczęła się w:',
+                        answers: ['1776 roku', '1789 roku', '1799 roku', '1815 roku'],
+                        correct: 1,
+                        explanation: 'Rewolucja francuska rozpoczęła się od zdobycia Bastylii 14 lipca 1789 roku. Była to jedna z najważniejszych rewolucji w historii Europy.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Bitwa pod Grunwaldem miała miejsce w:',
+                        answers: ['1386 roku', '1410 roku', '1454 roku', '1514 roku'],
+                        correct: 1,
+                        explanation: 'Bitwa pod Grunwaldem 15 lipca 1410 roku – wojska polsko-litewskie pod wodzą Władysława Jagiełły pokonały zakon krzyżacki. To jedna z największych bitew średniowiecza.'
+                    },
+                    {
+                        category: 'Historia powszechna',
+                        question: 'Upadek Muru Berlińskiego nastąpił w:',
+                        answers: ['1987 roku', '1989 roku', '1991 roku', '1993 roku'],
+                        correct: 1,
+                        explanation: 'Mur Berliński upadł 9 listopada 1989 roku. To symboliczny koniec zimnej wojny i podziału Europy. Niemcy zjednoczyły się 3 października 1990 roku.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Powstanie Warszawskie wybuchło:',
+                        answers: ['1 sierpnia 1944', '1 sierpnia 1943', '17 września 1939', '1 października 1944'],
+                        correct: 0,
+                        explanation: 'Powstanie Warszawskie wybuchło 1 sierpnia 1944 roku o godzinie 17:00 („Godzina W"). Trwało 63 dni i zakończyło się kapitulacją 2 października 1944.'
+                    },
+                    {
+                        category: 'Historia Polski',
+                        question: 'Okrągły Stół obradował w:',
+                        answers: ['1980 roku', '1981 roku', '1989 roku', '1990 roku'],
+                        correct: 2,
+                        explanation: 'Okrągły Stół obradował od 6 lutego do 5 kwietnia 1989 roku. Jego efekty m.in. legalizacja „Solidarności" i przeprowadzenie częściowo wolnych wyborów 4 czerwca 1989.'
+                    }
+                ]
+            },
+            biologia: {
+                name: 'Biologia',
+                emoji: '🧬',
+                questions: [
+                    {
+                        category: 'Genetyka',
+                        question: 'Ile chromosomów posiada prawidłowa komórka somatyczna człowieka?',
+                        answers: ['23', '46', '48', '92'],
+                        correct: 1,
+                        explanation: 'Komórki somatyczne (ciała) człowieka zawierają 46 chromosomów (23 pary). Komórki rozwcze (gamety) mają 23 chromosomy.'
+                    },
+                    {
+                        category: 'Ekologia',
+                        question: 'Który organizm jest producentem w ekosystemie?',
+                        answers: ['Grzyb', 'Bakteria', 'Roślina zielona', 'Dżdżownica'],
+                        correct: 2,
+                        explanation: 'Rośliny zielone są producentami – wytwarzają materię organiczną w procesie fotosyntezy. Grzyby i bakterie to reducenci, dżdżownica to konsument.'
+                    },
+                    {
+                        category: 'Anatomia',
+                        question: 'Który narząd odpowiada za produkcję insuliny?',
+                        answers: ['Wątroba', 'Trzustka', 'Nerka', 'Śledziona'],
+                        correct: 1,
+                        explanation: 'Insulina jest produkowana przez komórki beta wysp trzustkowych (Langerhansa) w trzustce. Reguluje poziom glukozy we krwi.'
+                    },
+                    {
+                        category: 'Genetyka',
+                        question: 'Który kwas nukleinowy przenosi informację genetyczną?',
+                        answers: ['RNA', 'DNA', 'ATP', 'ADP'],
+                        correct: 1,
+                        explanation: 'DNA (kwas deoksyrybonukleinowy) jest głównym nośnikiem informacji genetycznej. RNA pełni funkcje pomocnicze w ekspresji genów.'
+                    },
+                    {
+                        category: 'Fizjologia',
+                        question: 'Ile komor ma serce człowieka?',
+                        answers: ['2', '3', '4', '5'],
+                        correct: 2,
+                        explanation: 'Serce człowieka ma 4 komory: 2 przedsionki i 2 komory. Układ krwionośny człowieka jest zamknięty i podwójny.'
+                    },
+                    {
+                        category: 'Ekologia',
+                        question: 'Fotosynteza zachodzi w:',
+                        answers: ['Mitochondriach', 'Chloroplastach', 'Ribosomach', 'Jądrze komórkowym'],
+                        correct: 1,
+                        explanation: 'Fotosynteza zachodzi w chloroplastach – organellach zawierających chlorofil. To proces, w którym energia świetlna jest zamieniana na energię chemiczną.'
+                    },
+                    {
+                        category: 'Anatomia',
+                        question: 'Największy narząd wewnętrzny człowieka to:',
+                        answers: ['Serce', 'Płuca', 'Wątroba', 'Mózg'],
+                        correct: 2,
+                        explanation: 'Wątroba jest największym narządem wewnętrznym człowieka (waży ok. 1,5 kg). Pełni ponad 500 funkcji, m.in. detoksykację i produkcję żółci.'
+                    },
+                    {
+                        category: 'Genetyka',
+                        question: 'Prawo dziedziczenia sformułował:',
+                        answers: ['Karol Darwin', 'Grzegorz Mendel', 'Louis Pasteur', 'Robert Hooke'],
+                        correct: 1,
+                        explanation: 'Grzegorz Mendel (1822-1884) sformułował podstawowe prawa dziedziczenia na podstawie doświadczeń z grochem. Jest nazywany ojcem genetyki.'
+                    },
+                    {
+                        category: 'Ekologia',
+                        question: 'Który gaz jest głównym składnikiem atmosfery Ziemi?',
+                        answers: ['Tlen', 'Azot', 'Dwutlenek węgla', 'Argon'],
+                        correct: 1,
+                        explanation: 'Azot stanowi ok. 78% atmosfery, tlen ok. 21%, argon ok. 0,93%, a dwutlenek węgla ok. 0,04%.'
+                    },
+                    {
+                        category: 'Anatomia',
+                        question: 'Który układ odpowiada za obronę organizmu przed chorobami?',
+                        answers: ['Układ nerwowy', 'Układ krwionośny', 'Układ odpornościowy', 'Układ pokarmowy'],
+                        correct: 2,
+                        explanation: 'Układ odpornościowy (immunologiczny) chroni organizm przed patogenami. Składa się m.in. z białych krwinek (leukocytów), limfy i narządów limfatycznych.'
+                    }
+                ]
+            },
+            chemia: {
+                name: 'Chemia',
+                emoji: '⚗️',
+                questions: [
+                    {
+                        category: 'Chemia ogólna',
+                        question: 'Jaki symbol chemiczny ma złoto?',
+                        answers: ['Go', 'Gd', 'Au', 'Ag'],
+                        correct: 2,
+                        explanation: 'Au (od łac. aurum) to symbol złota. Ag to srebro, Gd to gadolin, Go nie jest symbolem żadnego pierwiastka.'
+                    },
+                    {
+                        category: 'Chemia ogólna',
+                        question: 'Ile protonów ma atom węgla?',
+                        answers: ['4', '6', '8', '12'],
+                        correct: 1,
+                        explanation: 'Węgiel (C) ma liczbę atomową 6, czyli 6 protonów. Liczba masowa najczęstszego izotopu to 12 (6 protonów + 6 neutronów).'
+                    },
+                    {
+                        category: 'Chemia nieorganiczna',
+                        question: 'Wzór chemiczny wody to:',
+                        answers: ['H₂O', 'HO₂', 'H₂O₂', 'OH'],
+                        correct: 0,
+                        explanation: 'Woda to H₂O – dwie cząsteczki wodoru i jedna tlenu. H₂O₂ to nadtlenek wodoru (woda utleniona).'
+                    },
+                    {
+                        category: 'Chemia organiczna',
+                        question: 'Który związek jest węglowodanem?',
+                        answers: ['Glukoza (C₆H₁₂O₆)', 'Chlorek sodu (NaCl)', 'Amoniak (NH₃)', 'Kwas siarkowy (H₂SO₄)'],
+                        correct: 0,
+                        explanation: 'Glukoza (C₆H₁₂O₆) to cukier prosty – monosacharyd. Jest podstawowym źródłem energii dla organizmów żywych.'
+                    },
+                    {
+                        category: 'Chemia ogólna',
+                        question: 'pH roztworu obojętnego wynosi:',
+                        answers: ['0', '5', '7', '14'],
+                        correct: 2,
+                        explanation: 'pH = 7 oznacza odczyn obojętny (czysta woda). pH < 7 to odczyn kwasowy, pH > 7 to odczyn zasadowy.'
+                    },
+                    {
+                        category: 'Chemia nieorganiczna',
+                        question: 'Który gaz jest najlżejszy?',
+                        answers: ['Hel', 'Wodór', 'Tlen', 'Azot'],
+                        correct: 1,
+                        explanation: 'Wodór (H₂) jest najlżejszym pierwiastkiem i najlżejszym gazem. Jego masa atomowa to ok. 1 u.'
+                    },
+                    {
+                        category: 'Chemia organiczna',
+                        question: 'Metan ma wzór:',
+                        answers: ['CH₄', 'C₂H₆', 'C₃H₈', 'C₄H₁₀'],
+                        correct: 0,
+                        explanation: 'Metan (CH₄) to najprostszy węglowodór – alkan z jednym atomem węgla. Jest głównym składnikiem gazu ziemnego.'
+                    },
+                    {
+                        category: 'Chemia ogólna',
+                        question: 'Ile grup głównych jest w układzie okresowym?',
+                        answers: ['7', '8', '10', '18'],
+                        correct: 1,
+                        explanation: 'W układzie okresowym jest 8 grup głównych (od IA do VIIIA) i 10 grup pobocznych (od IB do VIIIB). Łącznie 18 grup.'
+                    },
+                    {
+                        category: 'Chemia nieorganiczna',
+                        question: 'Sód w reakcji z wodą tworzy:',
+                        answers: ['Tlenek sodu i wodór', 'Wodorotlenek sodu i wodór', 'Chlorek sodu i tlen', 'Soda i wodór'],
+                        correct: 1,
+                        explanation: '2Na + 2H₂O → 2NaOH + H₂↑. Sód reaguje z wodą gwałtownie, tworząc wodorotlenek sodu (zasadę) i wodór.'
+                    },
+                    {
+                        category: 'Chemia ogólna',
+                        question: 'Wiązanie kowalencyjne powstaje przez:',
+                        answers: ['Oddanie elektronów', 'Przyjęcie elektronów', 'Współdzielenie elektronów', 'Przyciąganie jonów'],
+                        correct: 2,
+                        explanation: 'Wiązanie kowalencyjne powstaje przez współdzielenie pary (lub par) elektronów między atomami. Wiązanie jonowe to oddanie/przyjęcie elektronów.'
+                    }
+                ]
+            },
+            fizyka: {
+                name: 'Fizyka',
+                emoji: '⚡',
+                questions: [
+                    {
+                        category: 'Mechanika',
+                        question: 'Jednostką siły w układzie SI jest:',
+                        answers: ['Dżul (J)', 'Wat (W)', 'Niuton (N)', 'Paskal (Pa)'],
+                        correct: 2,
+                        explanation: 'Niuton (N) to jednostka siły. 1 N = 1 kg·m/s². J to energia, W to moc, Pa to ciśnienie.'
+                    },
+                    {
+                        category: 'Mechanika',
+                        question: 'Przyspieszenie ziemskie wynosi w przybliżeniu:',
+                        answers: ['5 m/s²', '9,81 m/s²', '10,5 m/s²', '15 m/s²'],
+                        correct: 1,
+                        explanation: 'Przyspieszenie ziemskie g ≈ 9,81 m/s² (w przybliżeniu 10 m/s²). Jest to przyspieszenie, z jakim ciała spadają swobodnie w pobliżu powierzchni Ziemi.'
+                    },
+                    {
+                        category: 'Elektryczność',
+                        question: 'Prawo Ohma wyraża się wzorem:',
+                        answers: ['U = I · R', 'U = I / R', 'U = I + R', 'U = I - R'],
+                        correct: 0,
+                        explanation: 'Prawo Ohma: U = I · R, gdzie U to napięcie (V), I to natężenie (A), R to opór (Ω). To podstawowe prawo elektryczności.'
+                    },
+                    {
+                        category: 'Mechanika',
+                        question: 'Energia kinetyczna ciała wyraża się wzorem:',
+                        answers: ['Ek = m·g·h', 'Ek = ½·m·v²', 'Ek = m·v', 'Ek = F·s'],
+                        correct: 1,
+                        explanation: 'Ek = ½mv² – energia kinetyczna zależy od masy ciała i kwadratu jego prędkości. mgh to energia potencjalna grawitacji.'
+                    },
+                    {
+                        category: 'Fale',
+                        question: 'Prędkość światła w próżni wynosi w przybliżeniu:',
+                        answers: ['300 km/s', '300 000 km/s', '3 000 km/s', '30 000 km/s'],
+                        correct: 1,
+                        explanation: 'Prędkość światła w próżni c ≈ 300 000 km/s (dokładnie 299 792 458 m/s). Jest to największa prędkość w przyrodzie.'
+                    },
+                    {
+                        category: 'Termodynamika',
+                        question: 'Ciepło właściwe wody wynosi:',
+                        answers: ['2100 J/(kg·K)', '4200 J/(kg·K)', '1000 J/(kg·K)', '334 J/(kg·K)'],
+                        correct: 1,
+                        explanation: 'Ciepło właściwe wody cw ≈ 4200 J/(kg·K). Oznacza to, że do ogrzania 1 kg wody o 1 K potrzeba 4200 J energii.'
+                    },
+                    {
+                        category: 'Mechanika',
+                        question: 'II zasada dynamiki Newtona to:',
+                        answers: ['F = m + a', 'F = m · a', 'F = m / a', 'F = m - a'],
+                        correct: 1,
+                        explanation: 'II zasada dynamiki: F = ma. Siła wypadkowa działająca na ciało jest równa iloczynowi masy ciała i jego przyspieszenia.'
+                    },
+                    {
+                        category: 'Elektryczność',
+                        question: 'Jednostką oporu elektrycznego jest:',
+                        answers: ['Amper (A)', 'Wolt (V)', 'Om (Ω)', 'Wat (W)'],
+                        correct: 2,
+                        explanation: 'Opór elektryczny mierzymy w omach (Ω). 1 Ω = 1 V/A. A to natężenie, V to napięcie, W to moc.'
+                    },
+                    {
+                        category: 'Fale',
+                        question: 'Częstotliwość fali wyraża się wzorem:',
+                        answers: ['f = T', 'f = 1/T', 'f = T/1', 'f = λ/T'],
+                        correct: 1,
+                        explanation: 'f = 1/T – częstotliwość jest odwrotnością okresu. Jednostką częstotliwości jest herc (Hz). 1 Hz = 1/s.'
+                    },
+                    {
+                        category: 'Mechanika',
+                        question: 'Praca mechaniczna wyraża się wzorem:',
+                        answers: ['W = F · s', 'W = F / s', 'W = F + s', 'W = m · g'],
+                        correct: 0,
+                        explanation: 'W = F · s · cos α – praca to iloczyn siły i przemieszczenia (w kierunku działania siły). Jednostką pracy jest dżul (J).'
+                    }
+                ]
+            },
+            geografia: {
+                name: 'Geografia',
+                emoji: '🌍',
+                questions: [
+                    {
+                        category: 'Geografia Polski',
+                        question: 'Najwyższy szczyt Polski to:',
+                        answers: ['Babia Góra (1725 m n.p.m.)', 'Rysy (2499 m n.p.m.)', 'Giewont (1894 m n.p.m.)', 'Śnieżka (1603 m n.p.m.)'],
+                        correct: 1,
+                        explanation: 'Rysy (2499 m n.p.m.) to najwyższy szczyt Polski, położony w Tatrach Wysokich. Granica polsko-słowacka przebiega przez wierzchołek.'
+                    },
+                    {
+                        category: 'Geografia Polski',
+                        question: 'Najdłuższa rzeka Polski to:',
+                        answers: ['Odra', 'Warta', 'Wisła', 'Bug'],
+                        correct: 2,
+                        explanation: 'Wisła jest najdłuższą rzeką Polski (1047 km). Źródło ma w Baraniej Górze w Beskidach, uchodzi do Zatoki Gdańskiej.'
+                    },
+                    {
+                        category: 'Geografia ogólna',
+                        question: 'Ile kontynentów jest na Ziemi?',
+                        answers: ['5', '6', '7', '8'],
+                        correct: 1,
+                        explanation: 'Według powszechnie przyjętego podziału jest 6 kontynentów: Europa, Azja, Afryka, Ameryka, Australia i Antarktyda. (W niektórych modelach Ameryka dzieli się na Północną i Południową – wtedy 7.)'
+                    },
+                    {
+                        category: 'Geografia ogólna',
+                        question: 'Największy ocean na Ziemi to:',
+                        answers: ['Atlantycki', 'Indyjski', 'Spokojny (Pacyfik)', 'Arktyczny'],
+                        correct: 2,
+                        explanation: 'Ocean Spokojny (Pacyfik) jest największym oceanem – zajmuje ok. 165,25 mln km², czyli więcej niż cała powierzchnia lądowa Ziemi.'
+                    },
+                    {
+                        category: 'Geografia Polski',
+                        question: 'Stolicą województwa dolnośląskiego jest:',
+                        answers: ['Kraków', 'Wrocław', 'Poznań', 'Katowice'],
+                        correct: 1,
+                        explanation: 'Wrocław jest stolicą województwa dolnośląskiego. Jest to jedno z największych miast Polski, położone nad Odrą.'
+                    },
+                    {
+                        category: 'Geografia ogólna',
+                        question: 'Największe państwo na świecie pod względem powierzchni to:',
+                        answers: ['Chiny', 'USA', 'Kanada', 'Rosja'],
+                        correct: 3,
+                        explanation: 'Rosja jest największym państwem świata – jej powierzchnia wynosi ok. 17,1 mln km². Rozciąga się na dwóch kontynentach: Europie i Azji.'
+                    },
+                    {
+                        category: 'Geografia Polski',
+                        question: 'Które morze oblewa wybrzeże Polski?',
+                        answers: ['Morze Czarne', 'Morze Bałtyckie', 'Morze Północne', 'Morze Śródziemne'],
+                        correct: 1,
+                        explanation: 'Polska ma dostęp do Morza Bałtyckiego. Wybrzeże bałtyckie ma ok. 528 km długości. Główne porty to Gdańsk, Gdynia i Szczecin-Świnoujście.'
+                    },
+                    {
+                        category: 'Geografia ogólna',
+                        question: 'Równik to linia o szerokości geograficznej:',
+                        answers: ['0°', '23,5°', '45°', '90°'],
+                        correct: 0,
+                        explanation: 'Równik to linia o szerokości geograficznej 0°. Dzieli Ziemię na półkulę północną i południową. Ma długość ok. 40 075 km.'
+                    },
+                    {
+                        category: 'Geografia Polski',
+                        question: 'Który park narodowy jest najstarszy w Polsce?',
+                        answers: ['Tatrzański Park Narodowy', 'Białowieski Park Narodowy', 'Pieniński Park Narodowy', 'Babiogórski Park Narodowy'],
+                        correct: 1,
+                        explanation: 'Białowieski Park Narodowy (utworzony w 1921 r.) jest najstarszym parkiem narodowym w Polsce. Słynie z Puszczy Białowieskiej i żubrów.'
+                    },
+                    {
+                        category: 'Geografia ogólna',
+                        question: 'Najgłębsze miejsce w oceanie to:',
+                        answers: ['Rów Portorykański', 'Rów Mariański', 'Rów Filipiński', 'Rów Kermadec'],
+                        correct: 1,
+                        explanation: 'Rów Mariański na Oceanie Spokojnym zawiera najgłębsze miejsce – Rządę Challenger Deep (ok. 11 034 m). To głębiej niż wysokość Mount Everestu.'
+                    }
+                ]
+            }
+        };
+
+        // ==================== QUIZ LOGIC ====================
+        function setLevel(level) {
+            currentLevel = level;
+            document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            playClickSound();
+        }
+
+        function startQuiz(subject) {
+            currentSubject = subject;
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            
+            document.getElementById('subjectGrid').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            document.getElementById('quizResults').style.display = 'none';
+            document.getElementById('subjectLabel').textContent = quizData[subject].emoji + ' ' + quizData[subject].name;
+            
+            // Shuffle questions
+            currentQuiz = shuffleArray([...quizData[subject].questions]).slice(0, 10);
+            
+            showQuestion();
+            playClickSound();
+        }
+
+        function showQuestion() {
+            const q = currentQuiz[currentQuestionIndex];
+            document.getElementById('questionCounter').textContent = `Pytanie ${currentQuestionIndex + 1}/${currentQuiz.length}`;
+            document.getElementById('progressFill').style.width = `${((currentQuestionIndex + 1) / currentQuiz.length) * 100}%`;
+            document.getElementById('questionCategory').textContent = q.category;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('explanation').classList.remove('show');
+            
+            const answersList = document.getElementById('answersList');
+            const letters = ['A', 'B', 'C', 'D'];
+            answersList.innerHTML = q.answers.map((answer, i) => `
+                <button class="answer-btn" onclick="selectAnswer(${i})">
+                    <span class="answer-letter">${letters[i]}</span>
+                    <span>${answer}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(index) {
+            const q = currentQuiz[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            
+            if (index === q.correct) {
+                buttons[index].classList.add('correct');
+                correctAnswers++;
+                totalPoints += 10;
+                localStorage.setItem('totalPoints', totalPoints);
+                updateTotalPoints();
+                playCorrectSound();
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                wrongAnswers++;
+                playWrongSound();
+            }
+            
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            
+            // Show explanation
+            const explanation = document.getElementById('explanation');
+            explanation.textContent = '💡 ' + q.explanation;
+            explanation.classList.add('show');
+            
+            document.getElementById('nextBtn').style.display = 'inline-flex';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= currentQuiz.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+            playClickSound();
+        }
+
+        function showResults() {
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'block';
+            
+            const percentage = Math.round((correctAnswers / currentQuiz.length) * 100);
+            document.getElementById('finalScore').textContent = percentage + '%';
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalWrong').textContent = wrongAnswers;
+            document.getElementById('finalPoints').textContent = correctAnswers * 10;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🏆 Doskonale! Jesteś mistrzem!';
+                playVictorySound();
+                showConfetti();
+            } else if (percentage >= 70) {
+                message = '🌟 Świetna robota! Tak trzymaj!';
+                playVictorySound();
+            } else if (percentage >= 50) {
+                message = '👍 Nieźle! Jeszcze trochę nauki i będzie super!';
+            } else {
+                message = '📚 Nie poddawaj się! Powtórz materiał i spróbuj ponownie.';
+            }
+            document.getElementById('resultsMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            startQuiz(currentSubject);
+        }
+
+        function exitQuiz() {
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'none';
+            document.getElementById('subjectGrid').style.display = 'grid';
+            playClickSound();
+        }
+
+        // ==================== CURIOSITIES ====================
+        const curiosities = [
+            {
+                type: 'naukowe',
+                title: '🔬 Ludzkie ciało a kosmos',
+                text: 'W ciele dorosłego człowieka jest ok. 37,2 biliona komórek. Co ciekawe, liczba atomów w ciele człowieka jest szacowana na ok. 7 × 10²⁷ – to więcej niż gwiazd w obserwowalnym wszechświecie.',
+                source: 'National Geographic, Smithsonian Institution'
+            },
+            {
+                type: 'maturalne',
+                title: '📝 Matura – co warto wiedzieć?',
+                text: 'Egzamin maturalny w Polsce składa się z części ustnej i pisemnej. Egzaminy pisemne przeprowadza Centralna Komisja Egzaminacyjna (CKE). Na maturze z języka polskiego na poziomie podstawowym zdający przystępuje do obowiązkowych egzaminów.',
+                source: 'Centralna Komisja Egzaminacyjna – cke.gov.pl'
+            },
+            {
+                type: 'jezykowe',
+                title: '🗣️ Najdłuższe słowo w języku polskim',
+                text: 'Jednym z najdłuższych słów w języku polskim jest „dziewięćsetdziewięćdziesięciodziewięciorozumność" (teoretyczne). W praktyce, wśród słów powszechnie używanych, do najdłuższych należą wyrazy złożone z dziedziny chemii i medycyny.',
+                source: 'Poradnia Językowa PWN'
+            },
+            {
+                type: 'historyczne',
+                title: '🏛️ Najstarsza uczelnia w Polsce',
+                text: 'Uniwersytet Jagielloński w Krakowie, założony w 1364 roku przez króla Kazimierza Wielkiego, jest najstarszą uczelnią w Polsce i jedną z najstarszych w Europie Środkowej. W 1817 roku nadano mu imię Jagiellońskie.',
+                source: 'Strona oficjalna UJ – uj.edu.pl'
+            },
+            {
+                type: 'naukowe',
+                title: '🧬 DNA – długość niewyobrażalna',
+                text: 'Gdyby rozwinąć DNA z jednej komórki człowieka, miałoby ono ok. 2 metry długości. Całe DNA w ciele człowieka sięgałoby od Ziemi do Plutona i z powrotem – wielokrotnie.',
+                source: 'National Human Genome Research Institute (NHGRI)'
+            },
+            {
+                type: 'maturalne',
+                title: '📚 Lektury maturalne',
+                text: 'Wykaz lektur obowiązkowych na egzaminie maturalnym z języka polskiego jest określony w komunikacie CKE. Należą do nich m.in. „Pan Tadeusz" A. Mickiewicza, „Lalka" B. Prusa, „Wesele" S. Wyspiańskiego, „Zdążyć z Panem Bogiem" H. Krall.',
+                source: 'Centralna Komisja Egzaminacyjna – cke.gov.pl'
+            },
+            {
+                type: 'jezykowe',
+                title: '🌍 Ile jest języków na świecie?',
+                text: 'Na świecie istnieje ok. 7000 żywych języków. Najczęściej używane to: angielski, mandaryński, hindi, hiszpański i arabski. Co dwa tygodnie zanika jeden język. Język polski należy do grupy języków zachodniosłowiańskich.',
+                source: 'Ethnologue (SIL International), UNESCO Atlas of the World\'s Languages in Danger'
+            },
+            {
+                type: 'naukowe',
+                title: '⚛️ Cząstki elementarne',
+                text: 'Model Standardowy fizyki cząstek elementarnych opisuje 17 fundamentalnych cząstek: 6 kwarków, 6 leptonów, 4 bozony cechowania i bozon Higgsa. W 2012 roku w CERN potwierdzono istnienie bozonu Higgsa.',
+                source: 'CERN – home.cern'
+            },
+            {
+                type: 'historyczne',
+                title: '📜 Pierwsza polska książka',
+                text: 'Pierwsza drukowana książka w języku polskim to „Raj duszny" (lub „Raj dusz") Mikołaja z Reja, wydana w 1550 roku. Jednak za pierwszą polską książkę drukowaną uważa się też „Statuta" Kazimierza Wielkiego z 1475 r. (po łacinie).',
+                source: 'Biblioteka Narodowa – bn.org.pl'
+            },
+            {
+                type: 'maturalne',
+                title: '📋 Tablice CKE',
+                text: 'Na egzaminie maturalnym z matematyki, fizyki, chemii i innych przedmiotów przyrodniczych zdający mogą korzystać z kart wzorów (tablic) udostępnianych przez CKE. Zawierają one podstawowe wzory matematyczne, fizyczne i chemiczne.',
+                source: 'Centralna Komisja Egzaminacyjna – cke.gov.pl'
+            },
+            {
+                type: 'naukowe',
+                title: '🌡️ Najzimniejsze miejsce we wszechświecie',
+                text: 'Najzimniejsze znane naturalne miejsce we wszechświecie to Mgławica Bumerang – temperatura wynosi tam ok. 1 K (-272°C), czyli poniżej temperatury promieniowania tła kosmicznego (2,7 K).',
+                source: 'European Southern Observatory (ESO)'
+            },
+            {
+                type: 'jezykowe',
+                title: '📖 Etymologia słowa „matura"',
+                text: 'Słowo „matura" pochodzi od łacińskiego „maturus" oznaczającego „dojrzały". Egzamin dojrzałości ma na celu potwierdzenie, że absolwent szkoły średniej osiągnął dojrzałość w zakresie wiedzy i umiejętności.',
+                source: 'Słownik etymologiczny języka polskiego'
+            },
+            {
+                type: 'naukowe',
+                title: '🧠 Mózg a energia',
+                text: 'Mózg człowieka waży ok. 1,4 kg, ale zużywa ok. 20% energii całego organizmu. Zawiera ok. 86 miliardów neuronów połączonych bilionami synapsów.',
+                source: 'Allen Institute for Brain Science'
+            },
+            {
+                type: 'historyczne',
+                title: '🗽 Polska a Nobel',
+                text: 'Polska ma 7 noblistów (w tym 2 pokoje): Henryk Sienkiewicz (literatura, 1905), Władysław Reymont (literatura, 1924), Maria Skłodowska-Curie (fizyka 1903, chemia 1911), Isaac Bashevis Singer (literatura, 1978), Lech Wałęsa (pokój, 1983), Czesław Miłosz (literatura, 1980), Wisława Szymborska (literatura, 1996).',
+                source: 'Nobel Prize official – nobelprize.org'
+            },
+            {
+                type: 'maturalne',
+                title: '📊 System oceniania na maturze',
+                text: 'Na egzaminie maturalnym z przedmiotów obowiązkowych na poziomie podstawowym należy uzyskać minimum 30% punktów, aby zdać. Na poziomie rozszerzonym nie ma progu zdawalności, ale wynik jest przeliczany na punkty rekrutacyjne.',
+                source: 'Centralna Komisja Egzaminacyjna – cke.gov.pl'
+            },
+            {
+                type: 'naukowe',
+                title: '🌊 Oceany – fakty',
+                text: 'Oceany pokrywają ok. 71% powierzchni Ziemi. Średnia głębokość oceanów to ok. 3688 m. Najgłębszym miejscem jest Rządza Challenger Deep w Rowiu Mariańskim (ok. 11 034 m).',
+                source: 'NOAA (National Oceanic and Atmospheric Administration)'
+            }
+        ];
+
+        function renderCuriosities(filter = 'all') {
+            const container = document.getElementById('curiositiesList');
+            const filtered = filter === 'all' ? curiosities : curiosities.filter(c => c.type === filter);
+            
+            container.innerHTML = filtered.map(c => `
+                <div class="curiosity-card" data-type="${c.type}">
+                    <h4>${c.title}</h4>
+                    <p>${c.text}</p>
+                    <div class="curiosity-source">Źródło: ${c.source}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterCuriosities(type, btn) {
+            document.querySelectorAll('#page-curiosities .tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCuriosities(type);
+            playClickSound();
+        }
+
+        // ==================== RESOURCES ====================
+        const resources = [
+            {
+                category: 'Instytucje państwowe',
+                icon: '🏛️',
+                items: [
+                    {
+                        name: 'Centralna Komisja Egzaminacyjna (CKE)',
+                        description: 'Oficjalna strona CKE – arkusze egzaminacyjne, standardy wymagań, komunikaty o egzaminach, wyniki.',
+                        url: 'https://cke.gov.pl/'
+                    },
+                    {
+                        name: 'Ministerstwo Edukacji i Nauki',
+                        description: 'Oficjalny portal MEN – podstawa programowa, reformy edukacji, informacje o systemie oświaty.',
+                        url: 'https://www.gov.pl/web/edukacja-i-nauka'
+                    },
+                    {
+                        name: 'Okręgowe Komisje Egzaminacyjne (OKE)',
+                        description: 'Sieć 14 okręgowych komisji egzaminacyjnych w Polsce – wyniki, harmonogramy, informacje lokalne.',
+                        url: 'https://cke.gov.pl/egzamin-maturalny/egzamin-w-nowej-formule/okregowe-komisje-egzaminacyjne/'
+                    }
+                ]
+            },
+            {
+                category: 'Platformy edukacyjne',
+                icon: '💻',
+                items: [
+                    {
+                        name: 'Zintegrowana Platforma Edukacyjna (ZPE)',
+                        description: 'Oficjalna platforma MEN z materiałami do wszystkich przedmiotów zgodnymi z podstawą programową.',
+                        url: 'https://zpe.gov.pl/'
+                    },
+                    {
+                        name: 'e-podręczniki',
+                        description: 'Darmowe podręczniki cyfrowe do wszystkich przedmiotów szkolnych, zatwierdzone przez MEN.',
+                        url: 'https://epodreczniki.pl/'
+                    },
+                    {
+                        name: 'Wolne Lektury',
+                        description: 'Biblioteka internetowa z darmowymi lekturami szkolnymi i klasycznymi tekstami literatury polskiej i światowej.',
+                        url: 'https://wolnelektury.pl/'
+                    }
+                ]
+            },
+            {
+                category: 'Nauka i kultura',
+                icon: '🔬',
+                items: [
+                    {
+                        name: 'Polska Akademia Nauk (PAN)',
+                        description: 'Najwyższa instytucja naukowa w Polsce – publikacje, badania, konferencje naukowe.',
+                        url: 'https://pan.pl/'
+                    },
+                    {
+                        name: 'Narodowe Centrum Nauki (NCN)',
+                        description: 'Agencja finansująca badania podstawowe w Polsce – granty, programy, wyniki badań.',
+                        url: 'https://www.ncn.gov.pl/'
+                    },
+                    {
+                        name: 'Biblioteka Narodowa',
+                        description: 'Największa biblioteka w Polsce – zbiory cyfrowe, katalogi, materiały źródłowe.',
+                        url: 'https://bn.org.pl/'
+                    }
+                ]
+            },
+            {
+                category: 'Organizacje i fundacje',
+                icon: '🤝',
+                items: [
+                    {
+                        name: 'Fundacja Nauki Polskiej (FNP)',
+                        description: 'Wsparcie naukowców, programy stypendialne, nagrody naukowe.',
+                        url: 'https://www.fnp.org.pl/'
+                    },
+                    {
+                        name: 'Towarzystwo Naukowe Warszawskie',
+                        description: 'Organizacja skupiająca naukowców, wydawnictwo naukowe, stypendia.',
+                        url: 'https://tnw.edu.pl/'
+                    },
+                    {
+                        name: 'Fundacja im. Stefana Batorego',
+                        description: 'Programy edukacyjne, stypendia, inicjatywy obywatelskie.',
+                        url: 'https://www.batory.org.pl/'
+                    }
+                ]
+            },
+            {
+                category: 'Języki obce',
+                icon: '🌐',
+                items: [
+                    {
+                        name: 'British Council – LearnEnglish',
+                        description: 'Oficjalne materiały do nauki języka angielskiego od British Council – darmowe zasoby online.',
+                        url: 'https://learnenglish.britishcouncil.org/'
+                    },
+                    {
+                        name: 'Cambridge English',
+                        description: 'Materiały do przygotowania do egzaminów Cambridge, próbne testy, porady.',
+                        url: 'https://www.cambridgeenglish.org/'
+                    },
+                    {
+                        name: 'Goethe-Institut',
+                        description: 'Materiały do nauki języka niemieckiego, egzaminy Goethe, zasoby edukacyjne.',
+                        url: 'https://www.goethe.de/'
+                    }
+                ]
+            }
+        ];
+
+        function renderResources(filter = '') {
+            const container = document.getElementById('resourcesContainer');
+            const lowerFilter = filter.toLowerCase();
+            
+            container.innerHTML = resources.map(section => {
+                const filteredItems = filter 
+                    ? section.items.filter(item => 
+                        item.name.toLowerCase().includes(lowerFilter) || 
+                        item.description.toLowerCase().includes(lowerFilter))
+                    : section.items;
+                
+                if (filteredItems.length === 0) return '';
+                
+                return `
+                    <div class="resource-section">
+                        <h3>${section.icon} ${section.category}</h3>
+                        <div class="resource-list">
+                            ${filteredItems.map(item => `
+                                <div class="resource-item">
+                                    <h4>${item.name}</h4>
+                                    <p>${item.description}</p>
+                                    <a href="${item.url}" target="_blank" rel="noopener">Otwórz stronę →</a>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterResources(value) {
+            renderResources(value);
+        }
+
+        // ==================== COMMUNITIES ====================
+        const communities = [
+            {
+                type: 'forum',
+                icon: '💬',
+                iconBg: 'rgba(26,35,126,0.1)',
+                name: 'Forum maturzystów (Wykop)',
+                description: 'Społeczność maturzystów na portalu Wykop – dyskusje, porady, wymiana materiałów.',
+                tags: ['matura', 'dyskusje', 'porady'],
+                url: 'https://www.wykop.pl/tag/matura'
+            },
+            {
+                type: 'forum',
+                icon: '📚',
+                iconBg: 'rgba(46,125,50,0.1)',
+                name: 'Forum matematyka.pl',
+                description: 'Jedno z największych polskich forów matematycznych – pomoc w zadaniach, dyskusje o maturze.',
+                tags: ['matematyka', 'pomoc', 'zadania'],
+                url: 'https://www.matematyka.pl/'
+            },
+            {
+                type: 'forum',
+                icon: '🇬🇧',
+                iconBg: 'rgba(156,39,176,0.1)',
+                name: 'Forum angielski.edu.pl',
+                description: 'Społeczność uczących się języka angielskiego – gramatyka, słownictwo, egzaminy.',
+                tags: ['angielski', 'języki', 'matura'],
+                url: 'https://angielski.edu.pl/'
+            },
+            {
+                type: 'social',
+                icon: '📱',
+                iconBg: 'rgba(255,111,0,0.1)',
+                name: 'Grupy maturalne na Facebooku',
+                description: 'Liczne grupy na Facebooku poświęcone przygotowaniom do matury z różnych przedmiotów.',
+                tags: ['Facebook', 'matura 2026', 'grupy'],
+                url: 'https://www.facebook.com/search/groups/?q=matura'
+            },
+            {
+                type: 'social',
+                icon: '🎬',
+                iconBg: 'rgba(198,40,40,0.1)',
+                name: 'Kanały edukacyjne na YouTube',
+                description: 'Polskie kanały edukacyjne: AjkaMath, Matemaks, Pan Belfer, Naukowy Bełkot i wiele innych.',
+                tags: ['YouTube', 'wideo', 'tutoriale'],
+                url: 'https://www.youtube.com/results?search_query=matura+2026'
+            },
+            {
+                type: 'language',
+                icon: '🗣️',
+                iconBg: 'rgba(0,150,136,0.1)',
+                name: 'Tandem – nauka języków',
+                description: 'Aplikacja do wymiany językowej – rozmowy z native speakerami z całego świata.',
+                tags: ['języki', 'konwersacje', 'native speakers'],
+                url: 'https://www.tandem.net/'
+            },
+            {
+                type: 'language',
+                icon: '🌍',
+                iconBg: 'rgba(63,81,181,0.1)',
+                name: 'HelloTalk',
+                description: 'Społeczność do nauki języków obcych przez rozmowy z osobami z całego świata.',
+                tags: ['języki', 'społeczność', 'aplikacja'],
+                url: 'https://www.hellotalk.com/'
+            },
+            {
+                type: 'forum',
+                icon: '🔬',
+                iconBg: 'rgba(0,105,92,0.1)',
+                name: 'Forum naukowe – Nauka.to',
+                description: 'Polskie forum naukowe – dyskusje o fizyce, chemii, biologii i innych naukach przyrodniczych.',
+                tags: ['nauka', 'fizyka', 'biologia'],
+                url: 'https://www.naukowy.pl/'
+            },
+            {
+                type: 'social',
+                icon: '💡',
+                iconBg: 'rgba(255,214,0,0.2)',
+                name: 'Reddit – r/matura',
+                description: 'Społeczność na Reddicie poświęcona maturze – porady, materiały, wsparcie.',
+                tags: ['Reddit', 'społeczność', 'matura'],
+                url: 'https://www.reddit.com/search/?q=matura'
+            },
+            {
+                type: 'language',
+                icon: '📖',
+                iconBg: 'rgba(121,85,72,0.1)',
+                name: 'LingQ – nauka przez czytanie',
+                description: 'Platforma do nauki języków obcych przez czytanie i słuchanie autentycznych tekstów.',
+                tags: ['języki', 'czytanie', 'słuchanie'],
+                url: 'https://www.lingq.com/'
+            }
+        ];
+
+        function renderCommunities(filter = '', typeFilter = 'all') {
+            const container = document.getElementById('communitiesList');
+            const lowerFilter = filter.toLowerCase();
+            
+            let filtered = communities;
+            if (typeFilter !== 'all') {
+                filtered = filtered.filter(c => c.type === typeFilter);
+            }
+            if (filter) {
+                filtered = filtered.filter(c => 
+                    c.name.toLowerCase().includes(lowerFilter) || 
+                    c.description.toLowerCase().includes(lowerFilter) ||
+                    c.tags.some(t => t.toLowerCase().includes(lowerFilter))
+                );
+            }
+            
+            container.innerHTML = filtered.map(c => `
+                <a href="${c.url}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+                    <div class="forum-card">
+                        <div class="forum-icon" style="background: ${c.iconBg};">${c.icon}</div>
+                        <div class="forum-info">
+                            <h4>${c.name}</h4>
+                            <p>${c.description}</p>
+                            <div class="forum-tags">
+                                ${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">Nie znaleziono wyników. Spróbuj innego wyszukiwania.</p>';
+            }
+        }
+
+        function filterCommunities(value) {
+            const activeTab = document.querySelector('#page-communities .tab-btn.active');
+            const typeFilter = activeTab ? activeTab.textContent.toLowerCase().includes('wszystkie') ? 'all' :
+                activeTab.textContent.toLowerCase().includes('fora') ? 'forum' :
+                activeTab.textContent.toLowerCase().includes('media') ? 'social' : 'language' : 'all';
+            renderCommunities(value, typeFilter);
+        }
+
+        function filterCommunityType(type, btn) {
+            document.querySelectorAll('#page-communities .tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const searchInput = document.querySelector('#page-communities .search-input');
+            renderCommunities(searchInput ? searchInput.value : '', type);
+            playClickSound();
+        }
+
+        // ==================== UTILITIES ====================
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function updateTotalPoints() {
+            document.getElementById('userScore').textContent = totalPoints;
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const lastVisit = localStorage.getItem('lastVisit');
+            
+            if (lastVisit !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastVisit === yesterday.toDateString()) {
+                    streak++;
+                } else if (lastVisit) {
+                    streak = 1;
+                } else {
+                    streak = 1;
+                }
+                
+                localStorage.setItem('lastVisit', today);
+                localStorage.setItem('streak', streak);
+            }
+            
+            const streakText = document.getElementById('streakText');
+            if (streak > 1) {
+                streakText.textContent = `🔥 Seria ${streak} dni! Nie przerywaj nauki!`;
+            } else if (streak === 1) {
+                streakText.textContent = '✨ Nowa seria rozpoczęta! Ucz się codziennie!';
+            } else {
+                streakText.textContent = 'Zacznij naukę i buduj serię dni!';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ffd600', '#1a237e', '#2e7d32', '#c62828', '#7b1fa2', '#ff6f00'];
+            
+            for (let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = Math.random() * 2 + 's';
+                piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+                container.appendChild(piece);
+            }
+            
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>
